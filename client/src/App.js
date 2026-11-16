@@ -434,20 +434,46 @@ useEffect(() => {
   };
 
   const checkAIConsent = async (currentUser) => {
-    if (!currentUser) { setAiConsent("signed-out"); setShowAIConsent(false); return false; }
-    try {
-      const token = await currentUser.getIdToken();
-      const response = await fetch(`${AI_API}/api/ai-consent`, { headers: { Authorization: `Bearer ${token}` } });
-      const data = await response.json();
-      const accepted = response.ok && data.accepted === true && data.version === AI_CONSENT_VERSION;
-      setAiConsent(accepted ? "accepted" : "required");
-      setShowAIConsent(!accepted);
-      return accepted;
-    } catch (error) {
-      console.error("AI consent status check failed:", error);
-      setAiConsent("required"); setShowAIConsent(true); return false;
+  if (!currentUser) {
+    setAiConsent("signed-out");
+    setShowAIConsent(false);
+    return false;
+  }
+
+  try {
+    const token = await currentUser.getIdToken();
+
+    const response = await fetch(`${AI_API}/api/ai-consent`, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    const data = await response.json();
+
+    if (response.ok && data.accepted === true && data.version === AI_CONSENT_VERSION) {
+      setAiConsent("accepted");
+      setShowAIConsent(false);
+      return true;
     }
-  };
+
+    if (response.ok && data.declined === true && data.version === AI_CONSENT_VERSION) {
+      setAiConsent("declined");
+      setShowAIConsent(false);
+      return false;
+    }
+
+    setAiConsent("required");
+    setShowAIConsent(true);
+    return false;
+
+  } catch (error) {
+    console.error("AI consent status check failed:", error);
+    setAiConsent("required");
+    setShowAIConsent(true);
+    return false;
+  }
+};
 
   const acceptAIConsent = async () => {
     setAiConsentBusy(true);
@@ -463,6 +489,40 @@ useEffect(() => {
     finally { setAiConsentBusy(false); }
   };
 
+const declineAIConsent = async () => {
+  setAiConsentBusy(true);
+
+  try {
+    const token = await getAIConsentToken();
+
+    const response = await fetch(`${AI_API}/api/ai-consent`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        accepted: false,
+        declined: true,
+        version: AI_CONSENT_VERSION
+      })
+    });
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error || "Could not save your choice.");
+    }
+
+    setAiConsent("declined");
+    setShowAIConsent(false);
+
+  } catch (error) {
+    alert(error.message || "Could not save your choice.");
+  } finally {
+    setAiConsentBusy(false);
+  }
+};
+
   const revokeAIConsent = async () => {
     const token = await getAIConsentToken();
     const response = await fetch(`${AI_API}/api/ai-consent`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
@@ -470,19 +530,49 @@ useEffect(() => {
     setAiConsent("required"); setShowAIConsent(true);
   };
 
-  const fetchAI = async (url, options = {}) => {
-    const current = auth.currentUser;
-    if (!current) throw new Error("Please sign in before using AI features.");
-    let status = aiConsent;
-    if (status !== "accepted") {
-      const accepted = await checkAIConsent(current);
-      status = accepted ? "accepted" : "required";
-    }
-    if (status !== "accepted") { setShowAIConsent(true); throw new Error("Please review and accept the third-party AI data-sharing notice first."); }
-    const token = await current.getIdToken();
-    const headers = { ...(options.headers || {}), Authorization: `Bearer ${token}` };
-    return fetch(url, { ...options, headers });
+const fetchAI = async (url, options = {}) => {
+  const current = auth.currentUser;
+
+  if (!current) {
+    throw new Error("Please sign in before using AI features.");
+  }
+
+  const token = await current.getIdToken();
+
+  const response = await fetch(`${AI_API}/api/ai-consent`, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    },
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    throw new Error("Unable to check AI privacy consent. Please try again.");
+  }
+
+  const data = await response.json();
+
+  if (data.accepted === true && data.version === AI_CONSENT_VERSION) {
+    setAiConsent("accepted");
+    setShowAIConsent(false);
+  } else if (data.declined === true && data.version === AI_CONSENT_VERSION) {
+    setAiConsent("declined");
+    setShowAIConsent(false);
+    throw new Error("You declined AI data-sharing consent. AI features are disabled until you accept.");
+  } else {
+    setAiConsent("required");
+    setShowAIConsent(true);
+    throw new Error("Please review the third-party AI data-sharing notice first.");
+  }
+
+  const headers = {
+    ...(options.headers || {}),
+    Authorization: `Bearer ${token}`
   };
+
+  return fetch(url, { ...options, headers });
+};
+
 
 
 const [chatPartnerId,
@@ -744,10 +834,7 @@ const voiceEnabledRef =
 
         if (currentUser) {
 
-          console.log(
-            "FIREBASE AUTH SUCCESS:",
-            currentUser
-          );
+          
 
           setUser(
             currentUser
@@ -3281,12 +3368,6 @@ document.body.removeChild(
 
     <>
 
-      {user && aiConsent === "accepted" && (
-        <button type="button" onClick={async () => {
-          const confirmed = window.confirm("Withdraw permission for Trulexity to send your prompts, uploads and related content to OpenAI and Google Gemini? AI features will be blocked until you accept again.");
-          if (confirmed) { try { await revokeAIConsent(); } catch (error) { alert(error.message); } }
-        }} style={{ position: "fixed", bottom: 12, right: 12, zIndex: 90000, border: "1px solid #9aa8ba", borderRadius: 8, padding: "8px 11px", background: "#fff", color: "#26364a", fontSize: 12, cursor: "pointer" }}>Manage AI privacy consent</button>
-      )}
 
       {showAIConsent && user && (
         <div role="dialog" aria-modal="true" aria-labelledby="ai-consent-title" style={{ position: "fixed", inset: 0, zIndex: 100000, background: "rgba(8, 15, 30, 0.78)", display: "flex", alignItems: "center", justifyContent: "center", padding: 18 }}>
@@ -3300,7 +3381,7 @@ document.body.removeChild(
             <p style={{ fontSize: 13, color: "#526071" }}>Read our <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a> for details about collection, use, retention and deletion.</p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20 }}>
               <button type="button" disabled={aiConsentBusy} onClick={acceptAIConsent} style={{ background: "#1565C0", color: "#fff", border: 0, borderRadius: 9, padding: "12px 18px", fontWeight: 700, cursor: "pointer" }}>{aiConsentBusy ? "Saving..." : "Accept and continue"}</button>
-              <button type="button" disabled={aiConsentBusy} onClick={() => { setAiConsent("declined"); setShowAIConsent(false); }} style={{ background: "#eef2f7", color: "#172033", border: "1px solid #cbd5e1", borderRadius: 9, padding: "12px 18px", cursor: "pointer" }}>Decline</button>
+              <button type="button" disabled={aiConsentBusy} onClick={declineAIConsent} style={{ background: "#eef2f7", color: "#172033", border: "1px solid #cbd5e1", borderRadius: 9, padding: "12px 18px", cursor: "pointer" }}>Decline</button>
             </div>
           </div>
         </div>
@@ -3928,50 +4009,21 @@ setShowAnalyzeMenu(false);
 
 
             <input
-              type="text"
-
-              value={
-                websiteUrl
-              }
-
-              onChange={
-                (e) =>
-                  setWebsiteUrl(
-                    e.target.value
-                  )
-              }
-
-              placeholder="https://example.com"
-
-              style={{
-
-                width:
-                  "100%",
-
-                padding:
-                  "12px",
-
-                marginBottom:
-                  "12px",
-
-                borderRadius:
-                  "8px",
-
-                border:
-                  "1px solid #555",
-
-                background:
-                  "#111827",
-
-                color:
-                  "#fff",
-
-                boxSizing:
-                  "border-box",
-
-              }}
-
-            />
+  type="text"
+  value={websiteUrl}
+  onChange={(e) => setWebsiteUrl(e.target.value)}
+  placeholder="https://example.com"
+  style={{
+    width: "100%",
+    padding: "12px",
+    marginBottom: "12px",
+    borderRadius: "8px",
+    border: "1px solid #555",
+    background: "#111827",
+    color: "#fff",
+    boxSizing: "border-box"
+  }}
+/>
 
 
             <button
@@ -4136,21 +4188,34 @@ setCurrentChatId(
             💎 Upgrade Plans
           </button>
 
-          {/* USER CHAT */}
 
-          <button
-            className="new-chat"
-            onClick={() => {
-              setChatMode("user");
-              setSidebarOpen(false);
-            }}
-          >
+{/* AI PRIVACY SETTINGS */}
+{user && (
+  <button
+    className="new-chat"
+    onClick={async () => {
+      if (aiConsent === "accepted") {
+        const confirmed = window.confirm(
+          "Withdraw permission for Trulexity to send your content to OpenAI and Google Gemini?"
+        );
 
-            <FiUser />
-
-            User Chat
-
-          </button>
+        if (confirmed) {
+          try {
+            await revokeAIConsent();
+            setSidebarOpen(false);
+          } catch (error) {
+            alert(error.message);
+          }
+        }
+      } else {
+        setShowAIConsent(true);
+        setSidebarOpen(false);
+      }
+    }}
+  >
+    🔒 Privacy & AI Consent
+  </button>
+)}
 
           {/* SEARCH */}
 

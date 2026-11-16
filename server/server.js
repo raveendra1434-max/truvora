@@ -143,57 +143,139 @@ async function verifyFirebaseBearer(req) {
   }
   return getAuth().verifyIdToken(header.slice(7));
 }
-
 app.get("/api/ai-consent", async (req, res) => {
   try {
     const decoded = await verifyFirebaseBearer(req);
     const snap = await aiConsentCollection.doc(decoded.uid).get();
     const record = snap.exists ? snap.data() : null;
-    res.json({ accepted: !!record?.accepted && record?.version === AI_CONSENT_VERSION, version: AI_CONSENT_VERSION });
-  } catch (error) { res.status(error.status || 401).json({ error: error.message || "Unable to read consent." }); }
+
+    const validVersion = record?.version === AI_CONSENT_VERSION;
+
+    res.set("Cache-Control", "no-store");
+    res.json({
+      accepted: validVersion && record?.accepted === true,
+      declined: validVersion && record?.declined === true,
+      version: AI_CONSENT_VERSION
+    });
+  } catch (error) {
+    res.status(error.status || 401).json({
+      error: error.message || "Unable to read consent."
+    });
+  }
 });
+
 
 app.post("/api/ai-consent", async (req, res) => {
   try {
     const decoded = await verifyFirebaseBearer(req);
-    if (req.body?.accepted !== true || req.body?.version !== AI_CONSENT_VERSION) {
-      return res.status(400).json({ error: "A valid, explicit consent acceptance is required." });
+
+    const accepted = req.body?.accepted === true;
+    const declined =
+      req.body?.accepted === false &&
+      req.body?.declined === true;
+
+    if ((!accepted && !declined) ||
+        req.body?.version !== AI_CONSENT_VERSION) {
+      return res.status(400).json({
+        error: "A valid consent choice is required."
+      });
     }
-    await aiConsentCollection.doc(decoded.uid).set({
-      uid: decoded.uid, accepted: true, version: AI_CONSENT_VERSION,
-      providers: ["OpenAI", "Google Gemini"],
-      acceptedAt: new Date().toISOString(), updatedAt: new Date().toISOString()
-    }, { merge: true });
-    res.json({ success: true, accepted: true, version: AI_CONSENT_VERSION });
-  } catch (error) { res.status(error.status || 500).json({ error: error.message || "Unable to save consent." }); }
+
+    const now = new Date().toISOString();
+
+    const consentData = {
+      uid: decoded.uid,
+      accepted,
+      declined,
+      version: AI_CONSENT_VERSION,
+      updatedAt: now
+    };
+
+    if (accepted) {
+      consentData.providers = ["OpenAI", "Google Gemini"];
+      consentData.acceptedAt = now;
+    }
+
+    if (declined) {
+      consentData.declinedAt = now;
+    }
+
+    await aiConsentCollection.doc(decoded.uid).set(
+      consentData,
+      { merge: true }
+    );
+
+    res.set("Cache-Control", "no-store");
+    res.json({
+      success: true,
+      accepted,
+      declined,
+      version: AI_CONSENT_VERSION
+    });
+
+  } catch (error) {
+    res.status(error.status || 500).json({
+      error: error.message || "Unable to save consent."
+    });
+  }
 });
 
 app.delete("/api/ai-consent", async (req, res) => {
   try {
     const decoded = await verifyFirebaseBearer(req);
+
+    const now = new Date().toISOString();
+
     await aiConsentCollection.doc(decoded.uid).set({
-      uid: decoded.uid, accepted: false, version: AI_CONSENT_VERSION,
-      revokedAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+      uid: decoded.uid,
+      accepted: false,
+      declined: false,
+      version: AI_CONSENT_VERSION,
+      revokedAt: now,
+      updatedAt: now
     }, { merge: true });
-    res.json({ success: true, accepted: false });
-  } catch (error) { res.status(error.status || 500).json({ error: error.message || "Unable to revoke consent." }); }
+
+    res.set("Cache-Control", "no-store");
+    res.json({
+      success: true,
+      accepted: false,
+      declined: false
+    });
+
+  } catch (error) {
+    res.status(error.status || 500).json({
+      error: error.message || "Unable to revoke consent."
+    });
+  }
 });
 
 async function requireAIConsent(req, res, next) {
   try {
     const decoded = await verifyFirebaseBearer(req);
+
     const snap = await aiConsentCollection.doc(decoded.uid).get();
     const record = snap.exists ? snap.data() : null;
-    if (!record?.accepted || record.version !== AI_CONSENT_VERSION) {
-      return res.status(403).json({ code: "AI_CONSENT_REQUIRED", error: "Please review and accept Trulexity's third-party AI data-sharing notice before using AI features." });
+
+    if (
+      !record?.accepted ||
+      record.version !== AI_CONSENT_VERSION
+    ) {
+      return res.status(403).json({
+        code: "AI_CONSENT_REQUIRED",
+        error: "Please accept third-party AI data-sharing consent before using AI features."
+      });
     }
+
     req.user = decoded;
     return next();
+
   } catch (error) {
-    return res.status(error.status || 401).json({ code: "AI_CONSENT_REQUIRED", error: error.message || "Authentication required." });
+    return res.status(error.status || 401).json({
+      code: "AI_CONSENT_REQUIRED",
+      error: error.message || "Authentication required."
+    });
   }
 }
-
 
 
 /* =====================================================
