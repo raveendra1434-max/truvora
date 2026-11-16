@@ -2979,8 +2979,8 @@ if (
         );
 
         alert(
-          "Server error"
-        );
+  error.message || "Unable to process your request. Please try again."
+);
 
       }
 
