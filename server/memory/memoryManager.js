@@ -1,61 +1,86 @@
 import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 
-const MEMORY_FILE = "./memory/memory.json";
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const MEMORY_FILE = path.resolve(__dirname, "../memory/memory.json");
 
 const memoryStore = new Map();
 
-/* Save Memory */
-function saveMemory(userId, key, value) {
-  if (!memoryStore.has(userId)) {
-    memoryStore.set(userId, {});
+/* Load memory from disk */
+function loadAllMemory() {
+  if (!fs.existsSync(MEMORY_FILE)) {
+    return {};
   }
 
-  const userMemory = memoryStore.get(userId);
-userMemory[key] = value;
-console.log("WRITING MEMORY TO FILE...");
-fs.writeFileSync(
-  MEMORY_FILE,
-  JSON.stringify(
-    Object.fromEntries(memoryStore),
-    null,
-    2
-  )
-);
+  try {
+    return JSON.parse(fs.readFileSync(MEMORY_FILE, "utf8"));
+  } catch (error) {
+    console.error("Memory file read error:", error);
+    return {};
+  }
+}
 
+/* Save Memory */
+function saveMemory(userId, key, value) {
+  const data = loadAllMemory();
+
+  // Load existing memory for this user
+  const userMemory = data[userId] || {};
+
+  // Support both saveMemory(userId, key, value)
+  // and saveMemory(userId, { key: value })
+  if (typeof key === "object" && key !== null && value === undefined) {
+    Object.assign(userMemory, key);
+  } else {
+    userMemory[key] = value;
+  }
+
+  // Preserve all other users' memories
+  data[userId] = userMemory;
+
+  memoryStore.set(userId, userMemory);
+
+  fs.writeFileSync(
+    MEMORY_FILE,
+    JSON.stringify(data, null, 2),
+    "utf8"
+  );
 }
 
 /* Get Memory */
 function getMemory(userId) {
+  const data = loadAllMemory();
 
-  if (fs.existsSync(MEMORY_FILE)) {
-
-    const data = JSON.parse(
-      fs.readFileSync(
-        MEMORY_FILE,
-        "utf8"
-      )
-    );
-
-    if (data[userId]) {
-      memoryStore.set(
-        userId,
-        data[userId]
-      );
-    }
-
+  if (data[userId]) {
+    memoryStore.set(userId, data[userId]);
+    return data[userId];
   }
 
-  return (
-    memoryStore.get(userId) ||
-    {}
-  );
-
+  memoryStore.delete(userId);
+  return {};
 }
 
 /* Clear Memory */
 function clearMemory(userId) {
   memoryStore.delete(userId);
+
+  const data = loadAllMemory();
+
+  delete data[userId];
+
+  fs.writeFileSync(
+    MEMORY_FILE,
+    JSON.stringify(data, null, 2),
+    "utf8"
+  );
+
+  console.log("MEMORY CLEARED:", userId);
 }
+
+/* Add Conversation */
 function addConversation(userId, userMessage, aiReply) {
   const memory = getMemory(userId);
 
@@ -63,27 +88,44 @@ function addConversation(userId, userMessage, aiReply) {
     memory.conversations = [];
   }
 
-  memory.conversations.push({
-    user: userMessage,
-    assistant: aiReply,
-    time: new Date().toISOString(),
-  });
+  // Current server format
+  if (
+    aiReply === undefined &&
+    userMessage &&
+    typeof userMessage === "object"
+  ) {
+    memory.conversations.push({
+      role: userMessage.role,
+      content: userMessage.content,
+      time: new Date().toISOString(),
+    });
+  } else {
+    // Older format
+    memory.conversations.push({
+      user: userMessage,
+      assistant: aiReply,
+      time: new Date().toISOString(),
+    });
+  }
 
   saveMemory(userId, "conversations", memory.conversations);
+
   console.log("MEMORY SAVED:", memory.conversations.length);
 }
-function saveProject(userId, projectName, data) {
-const memory = getMemory(userId);
 
-if (!memory.projects) {
-  memory.projects = {};
-}
+/* Save Project */
+function saveProject(userId, projectName, projectData) {
+  const memory = getMemory(userId);
 
-memory.projects[projectName] = data;
+  if (!memory.projects) {
+    memory.projects = {};
+  }
 
-saveMemory(userId, "projects", memory.projects);
+  memory.projects[projectName] = projectData;
 
-console.log("PROJECT SAVED:", projectName);
+  saveMemory(userId, "projects", memory.projects);
+
+  console.log("PROJECT SAVED:", projectName);
 }
 
 export {

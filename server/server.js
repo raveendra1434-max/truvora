@@ -14,7 +14,7 @@ import { executeAgentTask } from "./agentExecutor.js";
 import path from "path";
 import Razorpay from "razorpay";
 import crypto from "crypto";
-
+import { rateLimit } from "express-rate-limit";
 let personalVoiceFile = null;
 
 import pdfParse from "pdf-parse";
@@ -95,6 +95,15 @@ ffmpeg.setFfprobePath(
 );
 
 const app = express();
+const aiRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: {
+    error: "Too many AI requests. Please wait a minute and try again."
+  }
+});
 
 let documentContext = "";
 let projectMemory = {};
@@ -692,12 +701,15 @@ Return only the document content.
 }
 
 
+
 /* =====================================================
    IMAGE UPLOAD
 ===================================================== */
 
 app.post(
   "/upload-image",
+
+  requireAIConsent,
 
   upload.single(
     "image"
@@ -2919,6 +2931,7 @@ Plus: 250,
 
 app.post(
   "/ask",
+  aiRateLimiter,
   requireAIConsent,
   async (req, res) => {
 
@@ -2991,34 +3004,32 @@ imageUrl = normalizedImageUrls[0] || null;
           });
         }
       /* =================================================
-         MEMORY
-      ================================================= */
+   MEMORY
+================================================= */
 
-      const userId =
-        "default-user";
-
-
-      const memory =
-        getMemory(
-          userId
-        ) || {};
+const userId =
+  decodedToken.uid;
 
 
-      const projectMemory =
-        memory.projects ||
-        {};
+const memory =
+  getMemory(
+    userId
+  ) || {};
 
 
-      const truvoraProject =
-        projectMemory.truvora;
+const projectMemory =
+  memory.projects ||
+  {};
 
 
-      console.log(
-        "PROJECT MEMORY:",
-        truvoraProject
-      );
+const truvoraProject =
+  projectMemory.truvora;
 
 
+console.log(
+  "PROJECT MEMORY:",
+  truvoraProject
+);
       /* =================================================
          LANGUAGE
       ================================================= */

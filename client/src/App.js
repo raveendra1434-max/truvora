@@ -450,6 +450,9 @@ useEffect(() => {
     });
 
     const data = await response.json();
+console.log("AI CONSENT API STATUS:", response.status);
+console.log("AI CONSENT DATA:", data);
+console.log("FIREBASE USER:", currentUser.uid);
 
     if (response.ok && data.accepted === true && data.version === AI_CONSENT_VERSION) {
       setAiConsent("accepted");
@@ -473,6 +476,11 @@ useEffect(() => {
     setShowAIConsent(true);
     return false;
   }
+};
+
+const deferAIConsent = () => {
+  setAiConsent("required");
+  setShowAIConsent(false);
 };
 
   const acceptAIConsent = async () => {
@@ -826,24 +834,26 @@ const voiceEnabledRef =
   ===================================================== */
 
   useEffect(() => {
+    let active = true;
 
-  const unsubscribe =
-    onAuthStateChanged(
+    const unsubscribe = onAuthStateChanged(
       auth,
-      (currentUser) => {
+      async (currentUser) => {
+
+        if (!active) return;
 
         if (currentUser) {
 
-          
+          setUser(currentUser);
+          setShowLogin(false);
+          setAiConsent("checking");
+          setShowAIConsent(false);
 
-          setUser(
-            currentUser
-          );
-          checkAIConsent(currentUser);
+          await checkAIConsent(currentUser);
 
-          setLoggedIn(
-            true
-          );
+          if (!active) return;
+
+          setLoggedIn(true);
 
           localStorage.setItem(
             "trulexityLoggedIn",
@@ -852,26 +862,24 @@ const voiceEnabledRef =
 
         } else {
 
-          console.log(
-            "FIREBASE AUTH: No user"
-          );
+          console.log("FIREBASE AUTH: No user");
 
-          setUser(null);
+setUser(null);
+setAiConsent("signed-out");
+setShowAIConsent(false);
+setLoggedIn(false);
+setShowLogin(true);
 
-          setLoggedIn(false);
+localStorage.removeItem("trulexityLoggedIn");
 
-          localStorage.removeItem(
-            "trulexityLoggedIn"
-          );
+}
+}
+);
 
-        }
-
-      }
-    );
-
-  return () => {
-    unsubscribe();
-  };
+return () => {
+  active = false;
+  unsubscribe();
+};
 
 }, []);
 
@@ -2476,69 +2484,51 @@ const handleYouTube =
               file
             );
 
+const currentUser = auth.currentUser;
 
-            const imageResponse =
-              await fetch(
-                "https://trulexity-api.onrender.com/upload-image",
-                {
-                  method:
-                    "POST",
+if (!currentUser) {
+  throw new Error("Please sign in first.");
+}
 
-                  body:
-                    imageFormData,
-                }
-              );
+const idToken = await currentUser.getIdToken();
 
+const imageResponse = await fetch(
+  "https://trulexity-api.onrender.com/upload-image",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: imageFormData,
+  }
+);
 
-            const imageData =
-              await imageResponse.json();
+if (!imageResponse.ok) {
+  throw new Error(
+    `Image upload failed: ${imageResponse.status}`
+  );
+}
 
+const imageData = await imageResponse.json();
 
-            const uploadedImageUrl =
-              imageData.imageUrl;
+const uploadedImageUrl = imageData.imageUrl;
 
+if (!uploadedImageUrl) {
+  throw new Error("Image URL was not returned by server");
+}
 
-            if (
-              !uploadedImageUrl
-            ) {
+setImage(uploadedImageUrl);
 
-              throw new Error(
-                "Image URL was not returned by server"
-              );
-
-            }
-
-
-            setImage(
-              uploadedImageUrl
-            );
-
-
-            await handleSend(
-              input?.trim() ||
-              "Analyze this image in detail.",
-              uploadedImageUrl
-            );
-
-
+await handleSend(
+  input?.trim() || "Analyze this image in detail.",
+  uploadedImageUrl
+);
           } catch (error) {
-
-            console.error(
-              "UPLOAD ERROR:",
-              error
-            );
-
-            alert(
-              "Upload failed"
-            );
-
+            console.error("FILE UPLOAD ERROR:", error);
+            alert(error.message || "File upload failed.");
           }
-
         },
-
     });
-
-
   /* =====================================================
      LOGIN
   ===================================================== */
@@ -3188,18 +3178,44 @@ document.body.removeChild(
         "Email: trulexityreview@gmail.com"
       ]
     },
-    "/privacy": {
-      title: "Privacy Policy",
-      paragraphs: [
-        "Trulexity respects user privacy. Information collected depends on the features you use and the permissions you provide.",
-        "Information may include account details, messages, uploaded files and technical information needed to operate and secure the service.",
-        "For AI features, Trulexity may share your prompts, relevant chat context, uploaded images and documents, audio/video files or transcripts, website URLs and page content, and text submitted for speech generation with OpenAI and Google Gemini. These providers process the information to generate the AI response or output requested by you.",
-        "Trulexity does not send this content to these AI providers for their independent advertising. The providers process submitted content under their applicable service terms and privacy policies; retention and model-improvement practices depend on the provider, service and account configuration. Trulexity retains account and chat data according to its service retention practices and applicable law. You may request deletion by contacting trulexityreview@gmail.com.",
-        "You can decline third-party AI processing and continue using non-AI parts of the service. If you previously accepted, contact trulexityreview@gmail.com to request withdrawal; withdrawal blocks future AI submissions. You may also request deletion of your account data through support.",
-        "We take reasonable measures to protect information. No internet transmission or storage system can be guaranteed completely secure.",
-        "Contact us at trulexityreview@gmail.com with privacy questions."
-      ]
-    },
+   
+"/privacy": {
+  title: "Privacy Policy",
+  paragraphs: [
+    "Trulexity respects user privacy. This Privacy Policy explains what information we collect, how we collect it, how we use it, how it is shared, and the choices available to users.",
+
+    "Information we collect: When users register or sign in, use AI features, enter prompts, upload files, or grant device permissions, we may collect account information, prompts, chat messages, chat history, images, documents, audio, video, transcripts, website URLs, website content, and technical or diagnostic information.",
+
+    "Account and chat storage: Trulexity uses Firebase authentication and cloud services to support user accounts and chat history. Information may be stored locally on the user's device and in cloud storage systems used by Trulexity, depending on the feature being used.",
+
+    "How we use information: We use collected information to authenticate users, provide AI responses, analyze uploaded content, generate documents and media, maintain chat history, provide requested services, improve reliability, prevent misuse, troubleshoot errors, provide customer support, and comply with legal obligations.",
+
+    "Third-party AI processing: Trulexity uses OpenAI and Google Gemini for certain AI features. When users request features powered by these providers, relevant information may be transmitted to the applicable provider for processing. This may include prompts, relevant conversation context, uploaded images and documents, audio or video content, transcripts, website content, and text submitted for speech generation.",
+
+    "Purpose of third-party processing: Information is shared with AI providers only as needed to process the requested feature and return the requested output. Each provider processes information under its applicable service terms and privacy policy. Provider retention and data-use practices may depend on the service, account configuration, and applicable terms.",
+
+    "Other service providers: Trulexity may use service providers for authentication, cloud infrastructure, payment processing, hosting, security, analytics, and technical operations. These providers may process information as necessary to provide their services, subject to applicable agreements and legal requirements.",
+
+    "Consent and user choice: Where required, Trulexity displays a notice explaining third-party AI processing and identifies the relevant providers. Users can accept or decline. Declining disables affected AI features, while supported non-AI features may remain available. Users can change their choice through Privacy & AI Consent settings.",
+
+    "Data retention: Trulexity retains information for as long as necessary to provide the service, maintain accounts and chat history, meet operational requirements, resolve disputes, enforce agreements, and comply with applicable laws. Actual retention periods may vary depending on the type of information, service provider, and legal requirements.",
+
+    "Data deletion: Users may request deletion of their account information and associated data by contacting trulexityreview@gmail.com. We will review and process requests in accordance with applicable laws and our operational requirements. Some information may remain temporarily in backups or be retained where legally required.",
+
+    "Withdrawal of AI consent: Users may withdraw third-party AI processing consent through the Privacy & AI Consent settings or by contacting us. Withdrawal prevents future processing through affected AI features where applicable. It does not automatically delete information previously processed by third-party providers.",
+
+    "Data security: We use reasonable technical and organizational measures to protect information against unauthorized access, loss, misuse, alteration, or disclosure. However, no internet transmission or electronic storage system can be guaranteed completely secure.",
+
+    "Children's privacy: Trulexity is not intended to knowingly collect personal information from children in violation of applicable laws. Parents or guardians may contact us if they believe a child has provided personal information without appropriate authorization.",
+
+    "International processing: Some service providers may process information on servers located outside the user's country. Where applicable, such processing is subject to relevant legal requirements and provider privacy policies.",
+
+    "Policy updates: We may update this Privacy Policy when our services, technology, or legal requirements change. Updated versions will be published on this page with an appropriate revision date.",
+
+    "Contact: For privacy questions, account deletion requests, or data-related concerns, contact trulexityreview@gmail.com."
+  ]
+},
+
     "/terms": {
       title: "Terms of Service",
       paragraphs: [
@@ -3369,23 +3385,137 @@ document.body.removeChild(
     <>
 
 
-      {showAIConsent && user && (
-        <div role="dialog" aria-modal="true" aria-labelledby="ai-consent-title" style={{ position: "fixed", inset: 0, zIndex: 100000, background: "rgba(8, 15, 30, 0.78)", display: "flex", alignItems: "center", justifyContent: "center", padding: 18 }}>
-          <div style={{ width: "100%", maxWidth: 540, maxHeight: "90vh", overflowY: "auto", background: "#fff", color: "#172033", borderRadius: 18, padding: 24, boxShadow: "0 20px 70px rgba(0,0,0,.35)" }}>
-            <h2 id="ai-consent-title" style={{ marginTop: 0 }}>Your data and third-party AI</h2>
-            <p>Trulexity uses third-party AI services to provide chat, image, document, audio, video, website and speech features. Before you use these features, please choose whether to share the information needed to process your request.</p>
-            <p><strong>Who receives it:</strong> OpenAI and Google Gemini (Google).</p>
-            <p><strong>What may be sent:</strong> your prompts and relevant chat context; images and documents you upload; audio/video files or extracted transcripts; website URLs and page content; and text submitted for speech generation. Do not submit information you do not want processed by these providers.</p>
-            <p><strong>Purpose:</strong> to analyze your request and generate the AI response or output you asked for. Trulexity sends only the content needed for the selected feature. The providers process data under their applicable terms and privacy policies; their handling and retention may differ by service and account configuration.</p>
-            <p><strong>Your choice:</strong> accepting allows Trulexity to send the relevant content to these providers when you use AI features. Declining means AI features that require these providers will remain unavailable. You can revoke consent later in Privacy settings; revocation blocks future AI requests.</p>
-            <p style={{ fontSize: 13, color: "#526071" }}>Read our <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a> for details about collection, use, retention and deletion.</p>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20 }}>
-              <button type="button" disabled={aiConsentBusy} onClick={acceptAIConsent} style={{ background: "#1565C0", color: "#fff", border: 0, borderRadius: 9, padding: "12px 18px", fontWeight: 700, cursor: "pointer" }}>{aiConsentBusy ? "Saving..." : "Accept and continue"}</button>
-              <button type="button" disabled={aiConsentBusy} onClick={declineAIConsent} style={{ background: "#eef2f7", color: "#172033", border: "1px solid #cbd5e1", borderRadius: 9, padding: "12px 18px", cursor: "pointer" }}>Decline</button>
-            </div>
-          </div>
-        </div>
-      )}
+{showAIConsent && user && (
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ai-consent-title"
+    style={{
+      position: "fixed",
+      inset: 0,
+      zIndex: 100000,
+      background: "rgba(8, 15, 30, 0.78)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 18
+    }}
+  >
+    <div
+      style={{
+        width: "100%",
+        maxWidth: 540,
+        maxHeight: "90vh",
+        overflowY: "auto",
+        background: "#fff",
+        color: "#172033",
+        borderRadius: 18,
+        padding: 24,
+        boxShadow: "0 20px 70px rgba(0,0,0,.35)"
+      }}
+    >
+      <h2 id="ai-consent-title" style={{ marginTop: 0 }}>
+        Your data and third-party AI
+      </h2>
+
+      <p>
+        Trulexity uses third-party AI services to provide chat,
+        image, document, audio, video, website and speech features.
+        Before using these features, please choose whether to share
+        the information needed to process your request.
+      </p>
+
+      <p>
+        <strong>Who receives it:</strong> OpenAI and Google Gemini.
+      </p>
+
+      <p>
+        <strong>What may be sent:</strong> Your prompts and relevant
+        chat context, uploaded images and documents, audio/video
+        content or transcripts, website URLs and page content, and
+        text submitted for speech generation.
+      </p>
+
+      <p>
+        <strong>Purpose:</strong> To analyze your request and generate
+        the AI response or output you requested. Providers process
+        data under their applicable terms and privacy policies.
+      </p>
+
+      <p>
+        <strong>Your choice:</strong> Accepting enables AI features
+        that use these providers. Declining disables those features.
+        You can change your choice later in Privacy & AI Consent.
+      </p>
+
+      <p style={{ fontSize: 13, color: "#526071" }}>
+        Read our{" "}
+        <a href="/privacy" target="_blank" rel="noreferrer">
+          Privacy Policy
+        </a>{" "}
+        for details about collection, use, retention and deletion.
+      </p>
+
+      <div
+        style={{
+          display: "flex",
+          gap: 10,
+          flexWrap: "wrap",
+          marginTop: 20
+        }}
+      >
+        <button
+          type="button"
+          disabled={aiConsentBusy}
+          onClick={acceptAIConsent}
+          style={{
+            background: "#1565C0",
+            color: "#fff",
+            border: 0,
+            borderRadius: 9,
+            padding: "12px 18px",
+            fontWeight: 700,
+            cursor: "pointer"
+          }}
+        >
+          {aiConsentBusy ? "Saving..." : "Accept and continue"}
+        </button>
+
+        <button
+          type="button"
+          disabled={aiConsentBusy}
+          onClick={declineAIConsent}
+          style={{
+            background: "#eef2f7",
+            color: "#172033",
+            border: "1px solid #cbd5e1",
+            borderRadius: 9,
+            padding: "12px 18px",
+            cursor: "pointer"
+          }}
+        >
+          Decline
+        </button>
+
+        <button
+          type="button"
+          disabled={aiConsentBusy}
+          onClick={deferAIConsent}
+          style={{
+            background: "#fff",
+            color: "#172033",
+            border: "1px solid #cbd5e1",
+            borderRadius: 9,
+            padding: "12px 18px",
+            cursor: "pointer"
+          }}
+        >
+          Decide later
+        </button>
+      </div>
+    </div>
+  </div>
+)}
 
       {/* ================================================
           ANALYZE MENU
@@ -3647,32 +3777,37 @@ setShowAnalyzeMenu(false);
                     );
 
 
-                    const response =
-                      await fetch(
-                        "https://trulexity-api.onrender.com/upload-image",
-                        {
-                          method:
-                            "POST",
+                    const currentUser = auth.currentUser;
 
-                          body:
-                            formData,
-                        }
-                      );
+if (!currentUser) {
+  throw new Error("Please sign in first.");
+}
+
+const idToken = await currentUser.getIdToken();
+
+const imageResponse = await fetch(
+  "https://trulexity-api.onrender.com/upload-image",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: formData,
+  }
+);
+
+if (!imageResponse.ok) {
+  throw new Error(
+    `Image upload failed: ${imageResponse.status}`
+  );
+}
 
 
-                    if (
-                      !response.ok
-                    ) {
-
-                      throw new Error(
-                        `Image upload failed: ${response.status}`
-                      );
-
-                    }
+                    
 
 
                     const data =
-                      await response.json();
+  await imageResponse.json();
 
 
                     setImage(
