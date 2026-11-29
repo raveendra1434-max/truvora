@@ -1,4 +1,4 @@
-﻿/*
+/*
  *  * TRULEXITY GLOBAL AI — CLEAN APP.JS
  * Preserves the existing Trulexity frontend/backend contract.
  * Web search and agent capability are enabled automatically;
@@ -3166,37 +3166,45 @@ document.body.removeChild(
     "/about": {
       title: "About Trulexity",
       paragraphs: [
-        "Trulexity Global AI Technologies aims to make artificial intelligence more accessible and useful.",
-        "Trulexity provides AI-powered tools for information assistance, content creation, document analysis and productivity.",
-        "AI-generated information can contain errors. Users should independently verify important information before relying on it."
+        "Trulexity Global AI Technologies is a technology initiative focused on making artificial intelligence accessible, practical and useful for people and businesses.",
+        "Our goal is to bring useful AI-powered capabilities together in one platform so users can get help with everyday questions, research, writing, content creation, document analysis and productivity tasks.",
+        "Trulexity is designed to make interacting with AI easier through a user-friendly experience and support for different ways of accessing information.",
+        "We believe technology should be developed responsibly. AI-generated responses may sometimes be inaccurate, incomplete or outdated. Users should independently verify important information before making decisions.",
+        "We continue to improve the platform, its features, reliability and user experience based on feedback and changing technology.",
+        "For questions, feedback, technical support or business enquiries, please visit our Contact Us page."
       ]
     },
     "/contact": {
       title: "Contact Us",
       paragraphs: [
-        "For questions, feedback, technical support or business enquiries, contact us by email.",
-        "Email: trulexityreview@gmail.com"
+        "We welcome questions, feedback and enquiries about Trulexity Global AI Technologies and its services.",
+        "For technical support, please describe the issue you are experiencing and include relevant details so we can understand your request.",
+        "For business enquiries, partnerships or general information about Trulexity, please contact us using the email address below.",
+        "Email: trulexityreview@gmail.com",
+        "Please do not include passwords, payment card details or other sensitive information in your email."
       ]
     },
    
+
+
 "/privacy": {
   title: "Privacy Policy",
   paragraphs: [
-    "Trulexity respects user privacy. This Privacy Policy explains what information we collect, how we collect it, how we use it, how it is shared, and the choices available to users.",
+    "Trulexity Global AI Technologies respects user privacy. This Privacy Policy explains what personal information we collect, how we collect it, why we use it, which third parties receive it, how it is protected and retained, and how users can exercise their privacy choices. By using optional AI features, users can review and control third-party AI data sharing through the in-app Privacy & AI Consent settings.",
 
-    "Information we collect: When users register or sign in, use AI features, enter prompts, upload files, or grant device permissions, we may collect account information, prompts, chat messages, chat history, images, documents, audio, video, transcripts, website URLs, website content, and technical or diagnostic information.",
+    "Information we collect and how we collect it: We collect information that users provide when registering, signing in, entering prompts, sending messages, uploading files, using AI features, contacting support, or granting device permissions. This may include account identifiers, email address, prompts, chat messages, chat history, images, documents, audio, video, transcripts, website URLs, website content, and technical or diagnostic information. Some technical information may be collected automatically when users access the service.",
 
     "Account and chat storage: Trulexity uses Firebase authentication and cloud services to support user accounts and chat history. Information may be stored locally on the user's device and in cloud storage systems used by Trulexity, depending on the feature being used.",
 
     "How we use information: We use collected information to authenticate users, provide AI responses, analyze uploaded content, generate documents and media, maintain chat history, provide requested services, improve reliability, prevent misuse, troubleshoot errors, provide customer support, and comply with legal obligations.",
 
-    "Third-party AI processing: Trulexity uses OpenAI and Google Gemini for certain AI features. When users request features powered by these providers, relevant information may be transmitted to the applicable provider for processing. This may include prompts, relevant conversation context, uploaded images and documents, audio or video content, transcripts, website content, and text submitted for speech generation.",
+    "Third-party AI processing and recipients: Trulexity uses OpenAI services and Google Gemini services to provide selected AI features. When a user requests a feature powered by one of these providers, the information needed to fulfil that request may be transmitted to the applicable provider. This may include the user's prompt, relevant conversation context, uploaded images, documents, audio and video content, extracted transcripts, website URLs and content, and text submitted for speech generation. The applicable recipient is OpenAI when an OpenAI-powered feature is used, or Google when a Google Gemini-powered feature is used. This information may contain personal information that the user includes in their request or uploaded content.",
 
     "Purpose of third-party processing: Information is shared with AI providers only as needed to process the requested feature and return the requested output. Each provider processes information under its applicable service terms and privacy policy. Provider retention and data-use practices may depend on the service, account configuration, and applicable terms.",
 
     "Other service providers: Trulexity may use service providers for authentication, cloud infrastructure, payment processing, hosting, security, analytics, and technical operations. These providers may process information as necessary to provide their services, subject to applicable agreements and legal requirements.",
 
-    "Consent and user choice: Where required, Trulexity displays a notice explaining third-party AI processing and identifies the relevant providers. Users can accept or decline. Declining disables affected AI features, while supported non-AI features may remain available. Users can change their choice through Privacy & AI Consent settings.",
+    "Consent and user choice: Before personal information is shared with third-party AI providers through consent-protected features, Trulexity presents an in-app disclosure explaining the types of information that may be sent, the relevant providers, and the purpose of processing. Users must actively select Accept and continue before these AI features can process their information through the applicable providers. Users may decline or decide later. Declining disables affected AI features. Users can withdraw their permission later through Privacy & AI Consent settings. Withdrawal prevents future sharing through affected features, but does not automatically delete information already processed by a provider.",
 
     "Data retention: Trulexity retains information for as long as necessary to provide the service, maintain accounts and chat history, meet operational requirements, resolve disputes, enforce agreements, and comply with applicable laws. Actual retention periods may vary depending on the type of information, service provider, and legal requirements.",
 
@@ -3204,7 +3212,7 @@ document.body.removeChild(
 
     "Withdrawal of AI consent: Users may withdraw third-party AI processing consent through the Privacy & AI Consent settings or by contacting us. Withdrawal prevents future processing through affected AI features where applicable. It does not automatically delete information previously processed by third-party providers.",
 
-    "Data security: We use reasonable technical and organizational measures to protect information against unauthorized access, loss, misuse, alteration, or disclosure. However, no internet transmission or electronic storage system can be guaranteed completely secure.",
+    "Data security: We use reasonable technical and organizational measures to protect information against unauthorized access, loss, misuse, alteration, or disclosure. We require appropriate protections from service providers through applicable agreements where required. However, no internet transmission or electronic storage system can be guaranteed completely secure.",
 
     "Children's privacy: Trulexity is not intended to knowingly collect personal information from children in violation of applicable laws. Parents or guardians may contact us if they believe a child has provided personal information without appropriate authorization.",
 
@@ -3216,17 +3224,25 @@ document.body.removeChild(
   ]
 },
 
-    "/terms": {
-      title: "Terms of Service",
-      paragraphs: [
-        "By using Trulexity, you agree to use the service lawfully and responsibly.",
-        "AI responses may be inaccurate, incomplete or outdated. You are responsible for evaluating outputs before acting on them.",
-        "Do not misuse the service, interfere with its operation, or use it for unlawful activities.",
-        "Features may change, become unavailable or be subject to additional terms.",
-        "For questions about these terms, contact trulexityreview@gmail.com."
-      ]
-    }
-  };
+"/terms": {
+  title: "Terms of Service",
+  paragraphs: [
+    "Welcome to Trulexity Global AI Technologies. By accessing or using Trulexity, you agree to these Terms of Service. If you do not agree, please do not use the service.",
+    "Service description: Trulexity provides AI-powered tools and features that may include information assistance, research, writing, content creation, document analysis and productivity support. Available features may vary by platform and subscription plan.",
+    "Accounts and security: You are responsible for providing accurate account information, maintaining the security of your sign-in credentials and activity carried out through your account. Please notify us if you believe your account has been accessed without authorization.",
+    "Responsible use: You must use Trulexity lawfully and responsibly. Do not attempt to disrupt the service, bypass usage restrictions, access systems without authorization, distribute harmful content or use the platform for unlawful activities.",
+    "AI-generated information: AI responses may be inaccurate, incomplete, misleading or outdated. Trulexity does not guarantee that generated information is correct. You should independently verify important information and obtain qualified professional advice where appropriate before making significant decisions.",
+    "User content: You are responsible for the prompts, files, documents and other content you submit. You should have the necessary rights and permissions to provide that content and must not use the service to violate another person's rights.",
+    "Subscriptions and payments: Certain features may require a paid subscription. Prices, plan limits, billing periods and available features will be presented during purchase. Subscription payments and renewals are subject to the applicable payment provider terms and the information shown at checkout.",
+    "Availability and changes: We may update, modify, suspend or discontinue features to maintain or improve the service, comply with legal requirements or address technical and security issues.",
+    "Third-party services: Some features may rely on external providers. Their services may be governed by separate terms and privacy policies.",
+    "Limitation: To the extent permitted by applicable law, Trulexity is not responsible for decisions made solely on the basis of AI-generated information or for interruptions caused by circumstances beyond our reasonable control.",
+    "Changes to these terms: We may update these Terms of Service from time to time. Updated terms will be published on this page.",
+    "Contact: For questions about these terms, contact trulexityreview@gmail.com."
+  ]
+}
+};
+
 
   const publicPage = publicPages[publicPath];
 
