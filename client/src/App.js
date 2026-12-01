@@ -1,4 +1,4 @@
-/*
+﻿/*
  *  * TRULEXITY GLOBAL AI — CLEAN APP.JS
  * Preserves the existing Trulexity frontend/backend contract.
  * Web search and agent capability are enabled automatically;
@@ -2821,6 +2821,7 @@ if (data.code === "DAILY_LIMIT_REACHED") {
       role: "assistant",
       text: `⏳ Daily limit reached!\n\nYour ${data.planName} plan allows ${data.dailyLimit} requests per day. You have used ${data.used} requests.\n\nYour daily limit will reset at midnight (India time). Upgrade your plan to continue using Trulexity AI.`,
       upgradeRequired: true,
+      planName: data.planName,
     },
   ]);
 
