@@ -141,7 +141,7 @@ app.use(
 /* =====================================================
    THIRD-PARTY AI CONSENT (APPLE 5.1.1 / 5.1.2)
 ===================================================== */
-const AI_CONSENT_VERSION = "2026-11-13-v1";
+const AI_CONSENT_VERSION = "2026-11-30-v2";
 const aiConsentCollection = db.collection("aiConsents");
 
 async function verifyFirebaseBearer(req) {
@@ -201,7 +201,12 @@ app.post("/api/ai-consent", async (req, res) => {
     };
 
     if (accepted) {
-      consentData.providers = ["OpenAI", "Google Gemini"];
+      consentData.providers = [
+  "OpenAI",
+  "Google Gemini",
+  "Tavily",
+  "SerpAPI"
+];
       consentData.acceptedAt = now;
     }
 
