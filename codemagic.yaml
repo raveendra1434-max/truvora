@@ -37,7 +37,7 @@ workflows:
       - name: Increment iOS build number
         script: |
           cd "$CM_BUILD_DIR/client/ios/App"
-          agvtool next-version -all
+          agvtool new-version -all $(($BUILD_NUMBER + 1))
 
       - name: Set up code signing settings on Xcode project
         script: xcode-project use-profiles
