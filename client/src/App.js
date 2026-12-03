@@ -2746,7 +2746,7 @@ const idToken = await currentUser.getIdToken(true);
       try {
 
         const response = await fetchAI(
-  "https://trulexity-api.onrender.com/ask",
+  `${AI_API}/ask`,
   {
 
               method:
@@ -3199,19 +3199,19 @@ document.body.removeChild(
 
     "How we use information: We use collected information to authenticate users, provide AI responses, analyze uploaded content, generate documents and media, maintain chat history, provide requested services, improve reliability, prevent misuse, troubleshoot errors, provide customer support, and comply with legal obligations.",
 
-    "Third-party AI processing and recipients: Trulexity uses OpenAI, Google Gemini, Tavily, and SerpAPI to provide selected AI and search features. When a user requests an AI feature, the information needed to fulfil that request may be sent to OpenAI or Google Gemini, depending on the feature. This may include prompts, relevant conversation context, uploaded images, documents, audio and video content, extracted transcripts, website URLs and content, and text submitted for speech generation. When live web search is used, relevant search queries may be sent to Tavily or SerpAPI. When product search is used, relevant product search terms may be sent to SerpAPI. This information may contain personal information included by the user.",
+    "Third-party AI processing and recipients: Trulexity uses OpenAI services and Google Gemini services to provide selected AI features. When a user requests a feature powered by one of these providers, the information needed to fulfil that request may be transmitted to the applicable provider. This may include the user's prompt, relevant conversation context, uploaded images, documents, audio and video content, extracted transcripts, website URLs and content, and text submitted for speech generation. The applicable recipient is OpenAI when an OpenAI-powered feature is used, or Google when a Google Gemini-powered feature is used. This information may contain personal information that the user includes in their request or uploaded content.",
 
-    "Purpose of third-party processing: Information is shared with OpenAI and Google Gemini only as needed to process requested AI features and return the requested output. Relevant search queries may be shared with Tavily or SerpAPI to perform live web searches, and relevant product search terms may be shared with SerpAPI to retrieve product search results. Each provider processes information under its applicable service terms and privacy policy. Provider retention and data-use practices may depend on the service, account configuration, and applicable terms.",
+    "Purpose of third-party processing: Information is shared with AI providers only as needed to process the requested feature and return the requested output. Each provider processes information under its applicable service terms and privacy policy. Provider retention and data-use practices may depend on the service, account configuration, and applicable terms.",
 
     "Other service providers: Trulexity may use service providers for authentication, cloud infrastructure, payment processing, hosting, security, analytics, and technical operations. These providers may process information as necessary to provide their services, subject to applicable agreements and legal requirements.",
 
-    "Consent and user choice: Before personal information is shared with third-party AI and search providers through consent-protected features, Trulexity presents an in-app disclosure explaining the types of information that may be sent, the relevant providers, and the purpose of processing. The providers disclosed for these features include OpenAI, Google Gemini, Tavily, and SerpAPI. Users must actively select Accept and continue before these consent-protected features can process their information through the applicable providers. Users may decline or decide later. Declining disables affected features. Users can withdraw their permission later through Privacy & AI Consent settings. Withdrawal prevents future sharing through affected features, but does not automatically delete information already processed by a provider.",
+    "Consent and user choice: Before personal information is shared with third-party AI providers through consent-protected features, Trulexity presents an in-app disclosure explaining the types of information that may be sent, the relevant providers, and the purpose of processing. Users must actively select Accept and continue before these AI features can process their information through the applicable providers. Users may decline or decide later. Declining disables affected AI features. Users can withdraw their permission later through Privacy & AI Consent settings. Withdrawal prevents future sharing through affected features, but does not automatically delete information already processed by a provider.",
 
     "Data retention: Trulexity retains information for as long as necessary to provide the service, maintain accounts and chat history, meet operational requirements, resolve disputes, enforce agreements, and comply with applicable laws. Actual retention periods may vary depending on the type of information, service provider, and legal requirements.",
 
     "Data deletion: Users may request deletion of their account information and associated data by contacting trulexityreview@gmail.com. We will review and process requests in accordance with applicable laws and our operational requirements. Some information may remain temporarily in backups or be retained where legally required.",
 
-    "Withdrawal of AI consent: Users may withdraw consent for third-party AI and search processing through the Privacy & AI Consent settings or by contacting us. Withdrawal prevents future processing through affected AI and search features where applicable. It does not automatically delete information previously processed by OpenAI, Google Gemini, Tavily, SerpAPI, or other third-party providers.",
+    "Withdrawal of AI consent: Users may withdraw third-party AI processing consent through the Privacy & AI Consent settings or by contacting us. Withdrawal prevents future processing through affected AI features where applicable. It does not automatically delete information previously processed by third-party providers.",
 
     "Data security: We use reasonable technical and organizational measures to protect information against unauthorized access, loss, misuse, alteration, or disclosure. We require appropriate protections from service providers through applicable agreements where required. However, no internet transmission or electronic storage system can be guaranteed completely secure.",
 
@@ -3243,6 +3243,7 @@ document.body.removeChild(
   ]
 }
 };
+
 
   const publicPage = publicPages[publicPath];
 
@@ -3434,40 +3435,35 @@ document.body.removeChild(
         Your data and third-party AI
       </h2>
 
-     <p>
-  Trulexity uses external AI and search providers to process
-  requests for its AI features. Please review the information
-  below and choose whether to allow this processing.
-</p>
+      <p>
+        Trulexity uses third-party AI services to provide chat,
+        image, document, audio, video, website and speech features.
+        Before using these features, please choose whether to share
+        the information needed to process your request.
+      </p>
 
-<p>
-  <strong>AI providers:</strong> OpenAI and Google Gemini.
-  Depending on the feature, your prompts, relevant chat context,
-  images, documents, audio, video, transcripts, website content
-  or text for speech generation may be sent to the applicable
-  AI provider to produce your requested result.
-</p>
+      <p>
+        <strong>Who receives it:</strong> OpenAI and Google Gemini.
+      </p>
 
-<p>
-  <strong>Search providers:</strong> Tavily and SerpAPI.
-  When you use live web or product search, your search query
-  or relevant product search terms may be sent to these
-  providers to retrieve search results.
-</p>
+      <p>
+        <strong>What may be sent:</strong> Your prompts and relevant
+        chat context, uploaded images and documents, audio/video
+        content or transcripts, website URLs and page content, and
+        text submitted for speech generation.
+      </p>
 
-<p>
-  <strong>Purpose:</strong> These providers process the
-  information needed to perform the feature you request.
-  Their processing is subject to their applicable terms
-  and privacy policies.
-</p>
+      <p>
+        <strong>Purpose:</strong> To analyze your request and generate
+        the AI response or output you requested. Providers process
+        data under their applicable terms and privacy policies.
+      </p>
 
-<p>
-  <strong>Your choice:</strong> Accepting allows these
-  third-party processing activities for the relevant features.
-  Declining disables consent-protected AI features.
-  You can withdraw your choice later in Privacy & AI Consent.
-</p>
+      <p>
+        <strong>Your choice:</strong> Accepting enables AI features
+        that use these providers. Declining disables those features.
+        You can change your choice later in Privacy & AI Consent.
+      </p>
 
       <p style={{ fontSize: 13, color: "#526071" }}>
         Read our{" "}
@@ -4867,35 +4863,13 @@ setCurrentChatId(
   </button>
 )}
 
-            {user ? (
-
-              <div
-
-                className="logout"
-
-                onClick={
-                  handleLogout
-                }
-
-              >
-                Logout
-              </div>
-
-            ) : (
-
-              <div
-
-                className="logout"
-
-                onClick={
-                  handleLogout
-                }
-
-              >
-                Logout
-              </div>
-
-            )}
+           <button
+  type="button"
+  className="logout"
+  onClick={handleLogout}
+>
+  Logout
+</button>
 
             </div>
 )}
