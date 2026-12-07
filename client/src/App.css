@@ -2928,7 +2928,9 @@ video{
    ========================================================= */
 
 @media (max-width:900px){
-
+  .app {
+    overflow: visible !important;
+  }
   .sidebar{
     display:flex !important;
     position:fixed !important;
@@ -7466,3 +7468,11 @@ input[type="search"]::placeholder{
   position: relative;
   z-index: 100;
 }
+
+/* iOS FIX — allow fixed sidebar to escape app clipping */
+@media (max-width: 900px) {
+  .app {
+    overflow: visible !important;
+  }
+}
+

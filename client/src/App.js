@@ -810,18 +810,16 @@ const voiceEnabledRef =
   /* =====================================================
      AUTO SCROLL
   ===================================================== */
+useEffect(() => {
+  const messagesContainer = messagesEndRef.current?.parentElement;
 
-  useEffect(() => {
-
-    messagesEndRef.current
-      ?.scrollIntoView({
-        behavior: "smooth",
-      });
-
-  }, [
-    messages,
-    loading
-  ]);
+  if (messagesContainer) {
+    messagesContainer.scrollTo({
+      top: messagesContainer.scrollHeight,
+      behavior: "smooth",
+    });
+  }
+}, [messages, loading]);
 
 
   /* =====================================================
