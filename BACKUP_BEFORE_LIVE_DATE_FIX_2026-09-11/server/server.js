@@ -65,6 +65,27 @@ ffmpeg.setFfprobePath(
 
 const app = express();
 
+// CORS and body parsing must run before AI consent routes
+app.use(
+  cors({
+    origin: true,
+    credentials: true,
+  })
+);
+
+app.use(
+  express.json({
+    limit: "500mb",
+  })
+);
+
+app.use(
+  express.urlencoded({
+    limit: "500mb",
+    extended: true,
+  })
+);
+
 let documentContext = "";
 let projectMemory = {};
 

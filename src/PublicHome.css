@@ -1,0 +1,259 @@
+
+.public-home {
+  min-height: 100vh;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.public-home * {
+  box-sizing: border-box;
+}
+
+.public-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 7%;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.public-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #0d47a1;
+  font-weight: 800;
+  font-size: 19px;
+  text-decoration: none;
+  letter-spacing: 0.5px;
+}
+
+.public-logo {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #1565c0;
+  color: white;
+  font-size: 23px;
+}
+
+.public-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.public-nav a,
+.public-footer-links a {
+  color: #475569;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.public-nav a:hover,
+.public-footer-links a:hover {
+  color: #1565c0;
+}
+
+.public-nav button,
+.public-primary {
+  border: none;
+  border-radius: 10px;
+  background: #1565c0;
+  color: #ffffff;
+  padding: 13px 21px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.public-nav button:hover,
+.public-primary:hover {
+  background: #0d47a1;
+}
+
+.public-hero {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 95px 24px 85px;
+  text-align: center;
+}
+
+.public-eyebrow {
+  color: #1565c0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.public-hero h1 {
+  margin: 24px auto;
+  max-width: 850px;
+  font-size: clamp(36px, 6vw, 64px);
+  line-height: 1.12;
+  letter-spacing: -1.8px;
+}
+
+.public-hero h1 span {
+  display: block;
+  color: #1565c0;
+}
+
+.public-hero > p:not(.public-note) {
+  max-width: 700px;
+  margin: 0 auto 28px;
+  color: #475569;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.public-primary {
+  padding: 15px 28px;
+  font-size: 15px;
+}
+
+.public-note {
+  margin-top: 18px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.public-features {
+  padding: 70px 7%;
+  background: #ffffff;
+  text-align: center;
+}
+
+.public-features h2,
+.public-about h2 {
+  margin: 0 0 14px;
+  font-size: clamp(28px, 4vw, 38px);
+}
+
+.public-section-intro {
+  margin: 0 auto 38px;
+  max-width: 620px;
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.public-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  max-width: 1100px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.public-feature {
+  padding: 28px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.public-feature h3 {
+  margin-top: 0;
+  color: #0d47a1;
+  font-size: 19px;
+}
+
+.public-feature p,
+.public-about p {
+  color: #475569;
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+.public-about {
+  padding: 75px 24px;
+  text-align: center;
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.public-about p {
+  margin: 0 auto 25px;
+}
+
+.public-secondary {
+  padding: 13px 22px;
+  border: 1px solid #1565c0;
+  border-radius: 10px;
+  color: #1565c0;
+  background: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.public-secondary:hover {
+  background: #eff6ff;
+}
+
+.public-footer {
+  padding: 35px 20px;
+  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #64748b;
+  text-align: center;
+  font-size: 13px;
+}
+
+.public-footer-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin: 20px 0;
+}
+
+@media (max-width: 700px) {
+  .public-header {
+    padding: 14px 18px;
+    flex-wrap: wrap;
+  }
+
+  .public-nav {
+    width: 100%;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .public-nav a {
+    font-size: 13px;
+  }
+
+  .public-nav button {
+    padding: 11px 14px;
+  }
+
+  .public-hero {
+    padding: 65px 20px;
+  }
+
+  .public-hero h1 {
+    letter-spacing: -1px;
+  }
+
+  .public-hero > p:not(.public-note) {
+    font-size: 15px;
+  }
+
+  .public-features {
+    padding: 55px 20px;
+  }
+
+  .public-feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .public-feature {
+    padding: 23px;
+  }
+}

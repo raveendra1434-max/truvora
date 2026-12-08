@@ -3383,7 +3383,19 @@ document.body.removeChild(
           🔵 Continue with Google
 
         </button>
-
+<button
+  onClick={handleAppleLogin}
+  style={{
+    padding: "12px 25px",
+    fontSize: "16px",
+    cursor: "pointer",
+    borderRadius: "8px",
+    border: "none",
+    marginTop: "12px"
+  }}
+>
+   Continue with Apple
+</button>
       </div>
 
     );
