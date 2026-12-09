@@ -3162,17 +3162,90 @@ document.body.removeChild(
   window.location.pathname.replace(/\/+$/, "").toLowerCase() || "/";
 
   const publicPages = {
-    "/about": {
-      title: "About Trulexity",
-      paragraphs: [
-        "Trulexity Global AI Technologies is a technology initiative focused on making artificial intelligence accessible, practical and useful for people and businesses.",
-        "Our goal is to bring useful AI-powered capabilities together in one platform so users can get help with everyday questions, research, writing, content creation, document analysis and productivity tasks.",
-        "Trulexity is designed to make interacting with AI easier through a user-friendly experience and support for different ways of accessing information.",
-        "We believe technology should be developed responsibly. AI-generated responses may sometimes be inaccurate, incomplete or outdated. Users should independently verify important information before making decisions.",
-        "We continue to improve the platform, its features, reliability and user experience based on feedback and changing technology.",
-        "For questions, feedback, technical support or business enquiries, please visit our Contact Us page."
-      ]
-    },
+      
+"/": {
+  title: "Trulexity Global AI – Practical Artificial Intelligence for Everyday Work",
+  paragraphs: [
+    "Welcome to Trulexity Global AI Technologies. This platform brings together artificial intelligence tools designed to help individuals and businesses with everyday information and productivity tasks.",
+
+    "What can you do with Trulexity? Users can ask questions, explore topics, draft written content, summarize information and get assistance with research and everyday problem solving.",
+
+    "AI chat and question answering: An AI assistant can help explain concepts, organize ideas, answer general questions and provide step-by-step guidance. Clear questions and relevant context can help produce more useful responses.",
+
+    "Writing and content assistance: AI writing tools can help users prepare outlines, improve wording, draft professional messages and organize written material. Users should review and edit generated content before publishing or sharing it.",
+
+    "Document analysis: When document upload is available, users can provide supported files and ask questions about their contents. AI-generated summaries should always be checked against the original document, especially when accuracy is important.",
+
+    "Image understanding and creation: Supported image features can help users explore visual content, ask questions about an image or create new visual concepts from text descriptions. Generated images may not always represent real-world facts.",
+
+    "Voice interaction: Voice-based features can provide another way to interact with AI where supported by the device and application. Users should review important spoken or transcribed information just as they would written responses.",
+
+    "Multilingual assistance: Trulexity aims to make AI interaction accessible to users with different language preferences. The quality and availability of language support can vary by feature.",
+
+    "How to get better results: Describe the task clearly, include relevant background information, mention the format you want and ask follow-up questions when an answer needs clarification.",
+
+    "Accuracy and responsible use: Artificial intelligence can generate incorrect, incomplete or outdated information. Verify important claims using reliable sources. Do not rely solely on AI for medical, legal, financial or emergency decisions.",
+
+    "Privacy and security: Avoid entering passwords, payment details or unnecessary sensitive personal information into AI prompts. Review the Privacy Policy to understand how information is handled when using the platform.",
+
+    "Explore the platform: Visit our AI Guides for educational information, About page to learn about Trulexity, and Contact Us page for questions or support.",
+
+    "Trulexity is continually developed to improve usability, reliability and access to practical AI capabilities. Feature availability may change as the platform evolves."
+  ]
+},
+
+    
+"/guides": {
+  title: "Practical AI Guides – Learn to Use Artificial Intelligence",
+  paragraphs: [
+    "Welcome to the Trulexity AI Learning Center. This resource provides practical introductions to artificial intelligence, AI chatbots, prompt writing, document analysis, image understanding, productivity and responsible AI use.",
+
+    "1. What Is Artificial Intelligence? Artificial intelligence is a field of computing focused on systems that perform tasks commonly associated with human intelligence. These tasks include recognizing patterns, understanding language, analyzing images and generating content. AI systems use different methods and models depending on the task.",
+
+    "2. How Do AI Chatbots Work? AI chatbots receive a user's message, process the language and generate a response based on patterns learned during training and the context provided. A chatbot may produce incorrect information, so important facts should be checked against reliable sources.",
+
+    "3. How to Write Better AI Prompts: Start by stating your goal clearly. Add relevant background information, explain who the response is for, specify the format you want and mention any limits. For example, instead of writing 'write an email', ask 'Write a polite email to my manager requesting two days of leave, using a professional tone.'",
+
+    "4. How to Analyze Documents with AI: First, check that your file is readable and supported by the tool. Upload the document and ask a specific question, such as 'Summarize the main findings' or 'List the important dates.' Compare the response with the original document, especially when reviewing figures, contracts or technical information.",
+
+    "5. How to Use AI for Writing: Identify the type of content you need, such as a report, email, resume or article. Provide the intended audience, tone, length and important details. Review the draft for accuracy, originality, clarity and suitability before publishing or sending it.",
+
+    "6. How AI Image Generation Works: Image-generation systems use written descriptions called prompts to create visual content. Describe the subject, setting, composition, lighting and desired style. Review the generated result and refine the prompt if the output does not match your intention. Make sure you have the rights to use any reference material you provide.",
+
+    "7. How to Use AI for Everyday Productivity: AI can help organize ideas, prepare study notes, explain unfamiliar topics, draft schedules and structure project tasks. Give the system enough context to understand your objective, then review its suggestions before acting on them.",
+
+    "8. How to Check AI-Generated Information: Identify claims that need verification. Compare them with official documentation, reputable publications or primary sources. Check dates, figures, names and references. Do not treat an AI-generated answer as proof that a claim is true.",
+
+    "9. Protecting Your Privacy When Using AI: Do not upload passwords, banking credentials, private identification documents or confidential business information unless you understand the service's data handling and have permission to share it. Review privacy settings and the policies of any third-party services involved.",
+
+    "10. Responsible Use of Artificial Intelligence: AI should support human judgment, not replace it in important decisions. Check generated material for errors, bias and misleading statements. Obtain qualified professional guidance for medical, legal and financial matters.",
+
+    "About these guides: This learning resource is published by Trulexity Global AI Technologies for general educational purposes. Features and availability may vary. We aim to improve these guides as technology and user needs evolve."
+  ]
+},
+
+    
+"/about": {
+  title: "About Trulexity Global AI Technologies",
+  paragraphs: [
+    "Trulexity Global AI Technologies is a technology initiative focused on making artificial intelligence more accessible, practical and useful for individuals and businesses.",
+
+    "Our mission is to bring useful AI-powered capabilities together in one platform and make it easier for people to explore information, understand topics and complete everyday tasks.",
+
+    "Our platform provides AI assistance for general questions, research, writing, document analysis, image understanding, creative work and productivity. Feature availability may vary depending on the service and device.",
+
+    "We aim to provide a simple and user-friendly experience. Users can interact with supported AI features through text and other available input methods.",
+
+    "We believe AI should be used responsibly. AI-generated information can be inaccurate, incomplete or outdated. Users should verify important information and exercise their own judgment before taking action.",
+
+    "Privacy and transparency are important to us. We encourage users to review our Privacy Policy to understand how information is collected, processed, stored and shared when using Trulexity services.",
+
+    "Trulexity continues to evolve as technology develops. We work to improve platform usability, reliability, feature quality and the overall user experience.",
+
+    "For questions, feedback, technical support or business enquiries, please visit our Contact Us page."
+  ]
+},
+
     "/contact": {
       title: "Contact Us",
       paragraphs: [
@@ -3218,7 +3291,7 @@ document.body.removeChild(
     "International processing: Some service providers may process information on servers located outside the user's country. Where applicable, such processing is subject to relevant legal requirements and provider privacy policies.",
 
     "Policy updates: We may update this Privacy Policy when our services, technology, or legal requirements change. Updated versions will be published on this page with an appropriate revision date.",
-
+    "Advertising and cookies: Trulexity may display advertisements through Google AdSense and other advertising partners. Google and its partners may use cookies, web beacons, IP addresses and similar technologies to serve, measure and personalize advertisements. Users can manage personalized advertising preferences through Google Ads Settings at https://adssettings.google.com/. For information about how Google uses data on partner websites, visit https://policies.google.com/technologies/partner-sites.",
     "Contact: For privacy questions, account deletion requests, or data-related concerns, contact trulexityreview@gmail.com."
   ]
 },
@@ -3276,6 +3349,7 @@ document.body.removeChild(
             marginTop: "18px"
           }}>
             <a href="/about">About Us</a>
+            <a href="/guides">AI Guides</a>
             <a href="/contact">Contact Us</a>
             <a href="/privacy">Privacy Policy</a>
             <a href="/terms">Terms of Service</a>
@@ -3292,6 +3366,21 @@ document.body.removeChild(
           {publicPage.paragraphs.map((paragraph, index) => (
             <p key={index}>{paragraph}</p>
           ))}
+          {publicPath === "/" && (
+  <p style={{ marginTop: "30px" }}>
+    <a href="/app" style={{
+      display: "inline-block",
+      padding: "12px 24px",
+      background: "#1565C0",
+      color: "#fff",
+      borderRadius: "8px",
+      textDecoration: "none",
+      fontWeight: "bold"
+    }}>
+      Open Trulexity AI
+    </a>
+  </p>
+)}
         </main>
 
         <footer style={{
@@ -6588,7 +6677,9 @@ styles={{
         >
           About Us
         </a>
-
+<a href="/guides" style={{ color: "#1685ff", textDecoration: "none" }}>
+  AI Guides
+</a>
         <a
           href="/contact"
           style={{ color: "#1685ff", textDecoration: "none" }}
