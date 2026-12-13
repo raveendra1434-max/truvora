@@ -192,8 +192,7 @@ console.log(
 );
 
     image = await openai.images.edit({
-      model: "gpt-image-1",
-      input_fidelity: "high",
+      model: "gpt-image-2.5-sunburst",
       image: await Promise.all(
   sourcePaths.map((sourcePath, index) =>
     toFile(
@@ -225,7 +224,7 @@ Requirements:
     console.log("🖼️ IMAGE GENERATION REQUEST");
 
     image = await openai.images.generate({
-      model: "gpt-image-1",
+      model: "gpt-image-2.5-flare",
       prompt: `
 You are TRULEXITY AI Image Generator.
 

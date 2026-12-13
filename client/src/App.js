@@ -2907,7 +2907,14 @@ const finalMessages = [
       "assistant",
 
     text:
-      currentText,
+  (data.type === "image" || data.image || data.document?.endsWith(".png"))
+    ? "Here is the image you requested!"
+    : currentText
+        .replace(
+          /^Create a high-quality photorealistic image based on this request:.*$/gim,
+          ""
+        )
+        .trim(),
 
     image:
       data.image ||
@@ -3067,7 +3074,7 @@ const handleGenerateDocument =
               JSON.stringify({
                 type,
                 summary,
-                analysis: summary,
+                analysis: "",
                 recommendations,
                 sources,
               }),

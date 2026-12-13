@@ -4806,8 +4806,8 @@ app.post(
           documentContent,
 
         analysis:
-          analysis ||
-          documentContent,
+  analysis ||
+  "",
 
         recommendations:
           recommendations ||

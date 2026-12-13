@@ -3,22 +3,24 @@ import fs from "fs";
 import path from "path";
 import { BRAND } from "../utils/branding.js";
 import { prepareDocument } from "../documentGenerator.js";
-
 function createPdf(filePath) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+
   const doc = new PDFDocument({
     size: "A4",
     margins: {
       top: 70,
       bottom: 70,
       left: 20,
-right: 20
+      right: 20
     },
     bufferPages: false
   });
 
-  doc.pipe(fs.createWriteStream(filePath));
+  const stream = fs.createWriteStream(filePath);
+  doc.pipe(stream);
 
-  return doc;
+  return { doc, stream };
 }
 
 function drawHeader(doc, reportId) {
@@ -100,42 +102,72 @@ function drawSectionTitle(doc, title) {
 }
 
 function drawParagraph(doc, text) {
-
   text = String(text || "")
-  .replace(/✅\s*/g, "")
-  .replace(/📖\s*/g, "")
-  .replace(/❌\s*/g, "")
-  .replace(/🔍\s*/g, "")
-  .replace(/📌\s*/g, "")
-  .replace(/🎯\s*/g, "")
-  .replace(/💡\s*/g, "")
-  .replace(/\r/g, "")
-  .replace(/\n{3,}/g, "\n\n")
-  .replace(/[ \t]{2,}/g, " ")
-  .trim();
+    .replace(/✅\s*/g, "")
+    .replace(/📖\s*/g, "")
+    .replace(/❌\s*/g, "")
+    .replace(/🔍\s*/g, "")
+    .replace(/📌\s*/g, "")
+    .replace(/🎯\s*/g, "")
+    .replace(/💡\s*/g, "")
+    .replace(/\r/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 
-  doc
-  .font("Helvetica")
-  .fontSize(12)
-  .fillColor(BRAND.colors.text);
+  const lines = text.split("\n");
+  const left = doc.page.margins.left;
+  const width = doc.page.width - left - doc.page.margins.right;
 
-console.log("DRAWING PARAGRAPH");
-console.log("Current Y:", doc.y);
-console.log("Text length:", text.length);
+  function drawRichLine(line, isBullet) {
+    const prefix = isBullet ? "• " : "";
+    const parts = line.split(/(\*\*[^*]+\*\*)/g);
 
-doc.text(
-  text,
-  doc.page.margins.left,
-  doc.y,
-  {
-    width: doc.page.width - doc.page.margins.left - doc.page.margins.right,
-    align: "left",
-    lineGap: 5,
+    doc.font("Helvetica")
+      .fontSize(12)
+      .fillColor(BRAND.colors.text);
+
+    if (prefix) {
+      doc.text(prefix, left, doc.y, {
+        continued: true,
+        width: width
+      });
+    }
+
+    parts.forEach((part, index) => {
+      if (!part) return;
+
+      const bold = part.startsWith("**") && part.endsWith("**");
+      const content = part.replace(/\*\*/g, "");
+
+      doc.font(bold ? "Helvetica-Bold" : "Helvetica");
+
+      doc.text(content, {
+        continued: index !== parts.length - 1,
+        lineGap: 3,
+        width: width
+      });
+    });
+
+    doc.moveDown(0.3);
   }
-);
-console.log("After text Y:", doc.y);
-  doc.moveDown(0.4);
+
+  lines.forEach((line) => {
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      doc.moveDown(0.4);
+      return;
+    }
+
+    const isBullet = /^[-*•]\s+/.test(trimmed);
+    const content = isBullet
+      ? trimmed.replace(/^[-*•]\s+/, "")
+      : trimmed;
+
+    drawRichLine(content, isBullet);
+  });
 }
+
 function drawFooter(doc, metadata) {
 
   const range = doc.bufferedPageRange();
@@ -321,7 +353,7 @@ const document = prepareDocument(
 const metadata = document.metadata;
 const report = document.report;
 
-const doc = createPdf(outputPath);
+const { doc, stream } = createPdf(outputPath);
 console.log("Page after createPdf:", doc.bufferedPageRange().count);
 drawCoverPage(doc, metadata);
 console.log("Page after Cover:", doc.bufferedPageRange().count);
@@ -389,7 +421,19 @@ console.log("After Sources Y:", doc.y);
 
 // drawFooter(doc, metadata);
 
-doc.end();
+await new Promise((resolve, reject) => {
+  stream.once("finish", resolve);
+  stream.once("error", reject);
+  doc.once("error", reject);
+
+  doc.end();
+});
+
+if (!fs.existsSync(outputPath)) {
+  throw new Error("PDF file was not created: " + outputPath);
+}
+
+console.log("PDF successfully created:", outputPath);
 
 return outputPath;
 }
