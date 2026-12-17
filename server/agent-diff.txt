@@ -1,0 +1,51 @@
+﻿diff --git a/server/agentExecutor.js b/server/agentExecutor.js
+index 9207da0..2d2ee92 100644
+--- a/server/agentExecutor.js
++++ b/server/agentExecutor.js
+@@ -185,22 +185,21 @@ for (const imageSource of uniqueImages) {
+ 
+   sourcePaths.push(sourcePath);
+ }
+ 
+ console.log(
+   "≡ƒû╝∩╕Å LOCAL SOURCE PATHS:",
+   sourcePaths
+ );
+ 
+     image = await openai.images.edit({
+-      model: "gpt-image-1",
+-      input_fidelity: "high",
++      model: "gpt-image-2.5-sunburst",
+       image: await Promise.all(
+   sourcePaths.map((sourcePath, index) =>
+     toFile(
+       fs.createReadStream(sourcePath),
+       `image-${index + 1}.png`,
+       { type: "image/png" }
+     )
+   )
+ ),
+       prompt: `
+@@ -218,21 +217,21 @@ Requirements:
+ - Preserve important facial/object/product details when possible.
+ - Use professional lighting and composition.
+ - Do not add text or watermarks unless requested.
+ `,
+       size: "1024x1024",
+     });
+   } else {
+     console.log("≡ƒû╝∩╕Å IMAGE GENERATION REQUEST");
+ 
+     image = await openai.images.generate({
+-      model: "gpt-image-1",
++      model: "gpt-image-2.5-flare",
+       prompt: `
+ You are TRULEXITY AI Image Generator.
+ 
+ Create one high-quality image that exactly matches the user's request.
+ 
+ User request:
+ ${summary}
+ 
+ Requirements:
+ - Ultra HD quality.

@@ -1,0 +1,57 @@
+﻿diff --git a/client/src/App.js b/client/src/App.js
+index a982e42..0662cba 100644
+--- a/client/src/App.js
++++ b/client/src/App.js
+@@ -2900,21 +2900,28 @@ for (
+ 
+ const finalMessages = [
+ 
+   ...updatedMessages,
+ 
+   {
+     role:
+       "assistant",
+ 
+     text:
+-      currentText,
++  (data.type === "image" || data.image || data.document?.endsWith(".png"))
++    ? "Here is the image you requested!"
++    : currentText
++        .replace(
++          /^Create a high-quality photorealistic image based on this request:.*$/gim,
++          ""
++        )
++        .trim(),
+ 
+     image:
+       data.image ||
+       (
+         data.type ===
+         "image"
+ 
+           ? data.document
+ 
+           : null
+@@ -3060,21 +3067,21 @@ const handleGenerateDocument =
+ 
+             headers: {
+               "Content-Type":
+                 "application/json",
+             },
+ 
+             body:
+               JSON.stringify({
+                 type,
+                 summary,
+-                analysis: summary,
++                analysis: "",
+                 recommendations,
+                 sources,
+               }),
+           }
+         );
+ 
+ 
+       const data =
+         await response.json();
+ 
